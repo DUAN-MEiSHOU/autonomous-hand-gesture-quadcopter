@@ -11,4 +11,4 @@
 
 - Successfully initialized Git repository
 - Connected GitHub remote repository
-- Completed first project synchronization
+- Completed first project synchronizationgit add .
