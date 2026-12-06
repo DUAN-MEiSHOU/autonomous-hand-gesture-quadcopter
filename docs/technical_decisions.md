@@ -530,3 +530,79 @@ Onboard computation introduces strict constraints on:
 - inference latency
 
 These constraints must influence future model selection.
+
+---
+
+# TD-011 — Isolate the Legacy MediaPipe Hands Runtime
+
+## Context
+
+The MVP uses `mp.solutions.hands`. Newer MediaPipe distributions may omit this
+API. The development machine also has packages with mutually incompatible
+Protobuf requirements, causing runtime failures while decoding hand landmarks.
+
+## Decision
+
+Use a project `.venv` and the compatible dependencies in `requirements.txt`:
+MediaPipe 0.10.21, Protobuf >=4.25.8 and <5, NumPy >=1.26 and <2, and one
+GUI-capable OpenCV contrib distribution. Constrain indirect dependencies for
+repeatable resolution with NumPy 1.x. Do not repair this project by repeatedly
+changing unrelated global Python packages.
+
+## Reasons and Trade-offs
+
+This preserves the legacy API, provides `message_factory.GetMessageClass`, and
+avoids overlapping OpenCV installations in the project environment. It uses
+older compatible components and requires deliberate review before upgrades.
+`requirements.txt` is a compatibility specification, not a fully frozen lockfile.
+
+## Alternatives and Future Review
+
+Migrating to MediaPipe Tasks would require model-asset management and an API
+adapter. Reevaluate for embedded deployment or a planned dependency upgrade.
+Validate runtime changes with `pip check` and a nonempty hand-result decode.
+
+---
+
+# TD-012 — Measure Image Detail Before Adding Body-Pose Assistance
+
+## Context
+
+At arm's length the user observed usable static gesture recognition; farther
+away, most gestures became unreliable. Locating a hand does not guarantee
+enough source-image detail to distinguish finger poses.
+
+## Decision
+
+- Default to requested 1280x720 capture and the full hand model, retaining CLI
+  options for the original resolution and lite model.
+- Use actual frame dimensions for geometry. MediaPipe image x/y use separate
+  width/height normalization; relative z is scaled approximately like x.
+- Display requested/actual resolution, detection latency, FPS and landmark
+  pixel bounds, with immediate clearing on hand loss.
+- Treat `SMALL HAND` as a configurable display heuristic, not a probability or
+  classification rejection threshold. Gesture scores remain rule scores.
+- Keep larger, bolder, wrapped diagnostic lettering for distant viewing.
+- Defer body-pose-guided hand ROIs until capture/model comparisons justify the
+  additional compute and complexity. Preserve the feature/classifier boundary.
+
+## Evidence and Trade-offs
+
+The development webcam accepted 640x480 and 1280x720, but returned 1280x720 for
+a 1920x1080 request. Both hand models completed a sample-hand inference.
+All 16 regression checks pass. The user reported a noticeable recognition-range
+improvement after the combined update; this does not isolate the contribution
+of resolution, model choice or geometry correction.
+
+Higher resolution and the full model can cost FPS. Pixel bounds do not measure
+sharpness, true physical size or accuracy; a compact fist has smaller bounds
+than an open palm. Camera quality remains a suspected limitation, not a proven
+sole cause. No calibrated maximum range or accuracy claim is established.
+
+## Alternatives and Future Review
+
+Consider a sharper camera and suitable lighting, measured resolution/model
+comparisons, and then pose-assisted hand cropping if localization remains a
+bottleneck. Cropping or interpolation cannot reconstruct missing source detail.
+Temporal filtering remains a separate future stage, rather than a substitute
+for better single-frame image evidence.

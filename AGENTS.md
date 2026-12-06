@@ -375,15 +375,20 @@ Always require confirmation before:
 
 Current phase:
 
-Project Planning
+Phase 1 — Vision MVP implemented; laptop validation and robustness evaluation ongoing.
 
-No implementation completed.
+Implemented: offline webcam capture, hand landmarks, geometric features,
+single-frame static gesture classification, and diagnostic visualization.
+Default capture is requested at 1280x720 with the full MediaPipe Hands model;
+always use actual frame dimensions for geometry and diagnostics.
+Use the project `.venv` and `requirements.txt`; run regression checks with
+`python -m unittest discover -s tests -v` using that environment.
 
 ---
 
 # Immediate Task
 
-Build MVP Phase 1.
+Validate and refine the Phase 1 vision MVP.
 
 Requirements:
 
@@ -392,7 +397,12 @@ Requirements:
 - Recognize basic gestures
 - Display gesture label
 - Display FPS
+- Report actual capture resolution, model and hand pixel size
+- Preserve the boundary: Frame -> Hand Landmarks -> Feature Extraction -> Gesture Classification -> Visualization
 
 Expected result:
 
-Real-time gesture recognition demo running on laptop.
+Real-time gesture recognition demo running on laptop (achieved).
+Continue measuring recognition behavior across distance, lighting and camera
+configurations. Temporal filtering and body-pose assistance are future work;
+do not add them or flight-control functionality as incidental changes.

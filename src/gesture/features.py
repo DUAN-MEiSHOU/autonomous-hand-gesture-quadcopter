@@ -20,6 +20,12 @@ class FeatureConfig:
 
 @dataclass(frozen=True)
 class HandFeatures:
+    """Projected geometry in pixels, including width-scaled relative depth.
+
+    These are not metric world coordinates. Distances and directions below
+    are normalized by the wrist-to-middle-MCP distance.
+    """
+
     points: np.ndarray
     palm_scale: float
     geometry_valid: bool = True
@@ -41,12 +47,28 @@ def _angle(a: np.ndarray, b: np.ndarray, c: np.ndarray) -> float:
     return math.degrees(math.acos(float(np.clip(np.dot(first, second) / denominator, -1.0, 1.0))))
 
 
-def extract_features(landmarks: Sequence[object], config: FeatureConfig | None = None) -> HandFeatures:
-    """Extract normalized geometry; input is landmark data, never an image frame."""
+def extract_features(
+    landmarks: Sequence[object],
+    config: FeatureConfig | None = None,
+    *,
+    frame_size: tuple[int, int],
+) -> HandFeatures:
+    """Extract geometry using the actual image ``(width, height)``.
+
+    Example: ``extract_features(hand.landmarks, frame_size=(1280, 720))``.
+    MediaPipe normalizes x by width, y by height, and z approximately by width.
+    Restoring those scales before geometry avoids aspect-ratio distortion.
+    """
     if len(landmarks) != 21:
         raise ValueError(f"Expected 21 hand landmarks, got {len(landmarks)}")
+    width, height = frame_size
+    if width <= 0 or height <= 0:
+        raise ValueError("Frame dimensions must be positive")
     cfg = config or FeatureConfig()
     points = np.array([_point(landmark) for landmark in landmarks], dtype=float)
+    points *= np.array([width, height, width])
+    if not np.isfinite(points).all():
+        return HandFeatures(points, 0.0, geometry_valid=False)
     wrist = points[0]
     raw_palm_scale = float(np.linalg.norm(points[9] - wrist))
     geometry_valid = raw_palm_scale > 1e-6

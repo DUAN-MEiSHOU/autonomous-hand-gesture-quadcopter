@@ -12,8 +12,8 @@ class CameraConfig:
     """Configuration for a laptop webcam."""
 
     device_index: int = 0
-    width: int = 640
-    height: int = 480
+    width: int = 1280
+    height: int = 720
 
 
 class Camera:

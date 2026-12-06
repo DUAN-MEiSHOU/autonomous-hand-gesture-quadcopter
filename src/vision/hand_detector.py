@@ -32,11 +32,14 @@ class HandDetector:
         max_num_hands: int = 1,
         min_detection_confidence: float = 0.7,
         min_tracking_confidence: float = 0.7,
+        model_complexity: int = 1,
     ) -> None:
+        if model_complexity not in (0, 1):
+            raise ValueError("model_complexity must be 0 (lite) or 1 (full)")
         self._hands = mp.solutions.hands.Hands(
             static_image_mode=False,
             max_num_hands=max_num_hands,
-            model_complexity=0,
+            model_complexity=model_complexity,
             min_detection_confidence=min_detection_confidence,
             min_tracking_confidence=min_tracking_confidence,
         )

@@ -12,7 +12,15 @@ Git
 GitHub
 Markdown
 AI-assisted development workflow
-Phase 1 — Vision MVP（当前）
+Phase 1 — Vision MVP（已实现，当前验证阶段）
+2026-12-06 状态更新：
+
+- 已实现离线摄像头采集、21 个关键点、几何特征提取、六种手势及 unknown 分类、可视化。
+- 已支持采集分辨率与轻量/完整模型选项；默认 1280×720、完整模型。
+- 已完成宽高比修正、实际分辨率/手部像素尺寸诊断、字号放大与自动换行。
+- 已有 16 项自动回归测试；用户实测反馈可识别距离明显增加，尚未量化最大距离和准确率。
+- 采集设备的图像细节可能是剩余限制，需要不同设备、距离与光照条件的对照验证。
+
 目标：
 完成电脑端视觉手势识别闭环。
 系统：
@@ -50,7 +58,7 @@ Rule-based classification
 Recognition accuracy
 FPS
 Detection latency
-Phase 2 — Robust Gesture Engine
+Phase 2 — Robust Gesture Engine（待开始）
 目标：
 提高识别稳定性。
 增加：
@@ -62,16 +70,12 @@ Sliding Window
 Majority Voting
 Confidence Threshold
 Debounce
-增加：
-Feature Engineering
-从：
-原始坐标
-变成：
-几何特征。
-例如：
-Finger angle
-Distance ratio
-Direction vector
+后续特征优化：
+Phase 1 已实现 Finger angle、Distance ratio 和 Direction vector。
+Phase 2 可基于误识别样本继续优化手指状态与规则，但时序滤波尚未实现。
+后续视觉实验：
+比较不同摄像头、真实采集分辨率、光照与距离，记录检测成功率、分类结果和 FPS。
+必要时评估人体姿态引导的手部 ROI；裁剪不能恢复原始图像中缺失的细节。
 Phase 3 — Intelligent Decision Layer
 目标：
 将视觉结果转换为可靠行为。

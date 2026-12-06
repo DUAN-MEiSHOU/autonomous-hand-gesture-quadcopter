@@ -86,6 +86,11 @@ Phase 1 implementation:
 
 * MediaPipe Hands
 
+The current default is the full model (`model_complexity=1`); the lite model
+remains selectable. The detector contains no gesture classification rules.
+The legacy Hands API's handedness score describes Left/Right classification;
+it is not a calibrated hand-detection confidence or gesture probability.
+
 Reason:
 
 * fast CPU inference
@@ -291,13 +296,15 @@ The application layer should not directly control motors.
 ## Phase 1 — Vision MVP
 
 ```text
-Webcam
+Frame (actual camera resolution)
   ↓
-Hand Detection
+Hand Landmarks (MediaPipe Hands)
   ↓
-Gesture Recognition
+Feature Extraction (aspect-corrected geometry)
   ↓
-Screen Display
+Gesture Classification (single-frame rules)
+  ↓
+Visualization (gesture, FPS, capture and hand-size diagnostics)
 ```
 
 No drone control.
@@ -305,6 +312,23 @@ No drone control.
 Goal:
 
 Validate visual perception pipeline.
+
+Implemented as of 2026-12-06. `main.py` composes `src/vision/camera.py`,
+`src/vision/hand_detector.py`, `src/gesture/features.py`,
+`src/gesture/classifier.py` and `src/vision/drawing.py`.
+`src/gesture/labels.py` defines the canonical gesture labels.
+
+Capture defaults to a requested 1280x720, but the camera may return another
+size. No software upscaling is used to claim additional detail. Feature
+extraction receives actual `(width, height)`, converts x/z using width and y
+using height, and normalizes distances by palm size. The classifier only
+consumes extracted features. Visualization is applied after inference.
+
+Display diagnostics distinguish missing hands, invalid geometry and detected
+hands whose features do not match a gesture rule. Pixel-size hints do not gate
+classification. Larger text and word wrapping improve viewing readability.
+Temporal filtering, body-pose/ROI assistance and downstream control stages
+remain future work.
 
 ---
 
@@ -439,9 +463,9 @@ Do not implement drone control before the vision pipeline is stable.
 
 ---
 
-# 6. Architecture Decisions to Record Later
+# 6. Technical Decision Records
 
-The following decisions should be documented in `docs/technical_decisions.md`:
+The following decisions are recorded in `docs/technical_decisions.md`:
 
 * Why MediaPipe is selected for Phase 1
 * Why YOLO is not selected for Phase 1
@@ -451,3 +475,5 @@ The following decisions should be documented in `docs/technical_decisions.md`:
 * Why flight control must go through a safety layer
 * Why Betaflight / MSP is selected initially
 * Why PX4 / MAVLink may be considered later
+* Why Phase 1 uses an isolated, version-compatible dependency environment
+* Why actual-resolution geometry and capture/model comparison precede body-pose assistance
