@@ -1,0 +1,11 @@
+numpy>=1.26,<2
+# MediaPipe uses the contrib distribution, which also provides cv2 and GUI support.
+opencv-contrib-python==4.11.0.86
+mediapipe==0.10.21
+# MediaPipe packet decoding requires message_factory.GetMessageClass.
+protobuf>=4.25.8,<5
+# Keep MediaPipe's transitive dependencies compatible with NumPy 1.x.
+jax==0.7.1
+jaxlib==0.7.1
+scipy==1.14.1
+matplotlib==3.10.7
